@@ -1,15 +1,28 @@
 package model;
 
-/* İşçilik ve parça kalemlerinin ortak üst sınıfıdır. Tek başına bir
-   kalem türü olmadığı için abstract tanımlanmıştır; tutar hesabı alt
-   sınıflarda yapılır. */
+import exception.GecersizDegerException;
+
+/**
+ * İşçilik ve parça kalemlerinin ortak üst sınıfıdır.
+ * <p>
+ * Tek başına bir kalem türü olmadığı için abstract tanımlanmıştır; tutar
+ * hesabı alt sınıflarda ({@link IscilikKalemi}, ParcaKalemi) yapılır.
+ */
 public abstract class FaturaKalemi {
     private String aciklama;
     private int miktar;
     private double birimFiyat;
     private float kdvOrani;
 
-    /* Alanlar setter'lar üzerinden atanır, böylece doğrulamalar yapıcıda da çalışır. */
+    /**
+     * Yeni bir fatura kalemi oluşturur. Alanlar setter'lar üzerinden atanır,
+     * böylece doğrulamalar yapıcıda da çalışır.
+     *
+     * @param aciklama   kalemin açıklaması
+     * @param miktar     adet (1-100)
+     * @param birimFiyat birim fiyat (0'dan büyük)
+     * @param kdvOrani   uygulanacak KDV oranı (ör. 0.20)
+     */
     public FaturaKalemi(String aciklama, int miktar, double birimFiyat, float kdvOrani) {
         setAciklama(aciklama);
         setMiktar(miktar);
@@ -17,21 +30,36 @@ public abstract class FaturaKalemi {
         setKdvOrani(kdvOrani);
     }
 
-    /* Kalemin KDV hariç tutarını döndürür. Her alt sınıf kendine göre hesaplar. */
+    /**
+     * Kalemin KDV hariç tutarını hesaplar. Her alt sınıf kendine göre hesaplar.
+     *
+     * @return KDV hariç tutar
+     */
     public abstract double tutar();
 
-    /* Kalem türünü döndürür: işçilik için 'I', parça için 'P'. */
+    /**
+     * Kalemin türünü döndürür.
+     *
+     * @return işçilik için {@code 'I'}, parça için {@code 'P'}
+     */
     public abstract char kalemTipi();
 
-    /* KDV tutarını hesaplar. Çalışma anında nesnenin ait olduğu alt sınıfın
-    tutar() metodu çağrılır. */
+    /**
+     * KDV tutarını hesaplar. Çalışma anında nesnenin ait olduğu alt sınıfın
+     * {@code tutar()} metodu çağrılır.
+     *
+     * @return KDV tutarı
+     */
     public double kdvTutari() {
         return tutar() * kdvOrani;
     }
 
-
-    /* KDV dahil toplam tutarı döndürür. Hesaplama yönteminin alt sınıflarda
-   değiştirilmemesi için final tanımlanmıştır. */
+    /**
+     * KDV dahil toplam tutarı döndürür. Hesaplama yönteminin alt sınıflarda
+     * değiştirilmemesi için final tanımlanmıştır.
+     *
+     * @return KDV dahil toplam tutar
+     */
     public final double toplamTutar() {
         return tutar() + kdvTutari();
     }
@@ -40,8 +68,16 @@ public abstract class FaturaKalemi {
         return aciklama;
     }
 
+    /**
+     * Kalemin açıklamasını atar.
+     *
+     * @param aciklama kalemin açıklaması
+     * @throws GecersizDegerException açıklama null ya da boşsa
+     */
     public void setAciklama(String aciklama) {
-        // TODO: null ya da boş değerde GecersizDegerException fırlatılacak
+        if (aciklama == null || aciklama.trim().isEmpty()) {
+            throw new GecersizDegerException("Açıklama boş olamaz");
+        }
         this.aciklama = aciklama;
     }
 
@@ -49,8 +85,16 @@ public abstract class FaturaKalemi {
         return miktar;
     }
 
+    /**
+     * Kalemin miktarını atar.
+     *
+     * @param miktar adet
+     * @throws GecersizDegerException miktar 1-100 aralığı dışındaysa
+     */
     public void setMiktar(int miktar) {
-        // TODO: 1-100 aralığı dışında GecersizDegerException fırlatılacak
+        if (miktar < 1 || miktar > 100) {
+            throw new GecersizDegerException("Miktar 1-100 arasında olmalı: " + miktar);
+        }
         this.miktar = miktar;
     }
 
@@ -58,7 +102,16 @@ public abstract class FaturaKalemi {
         return birimFiyat;
     }
 
+    /**
+     * Kalemin birim fiyatını atar.
+     *
+     * @param birimFiyat birim fiyat
+     * @throws GecersizDegerException birim fiyat 0 veya daha küçükse
+     */
     public void setBirimFiyat(double birimFiyat) {
+        if (birimFiyat <= 0) {
+            throw new GecersizDegerException("Birim fiyat 0'dan büyük olmalı: " + birimFiyat);
+        }
         this.birimFiyat = birimFiyat;
     }
 
@@ -70,9 +123,14 @@ public abstract class FaturaKalemi {
         this.kdvOrani = kdvOrani;
     }
 
-
+    /**
+     * Kalemin ortak bilgilerini metin olarak döndürür.
+     *
+     * @return kalemin metin gösterimi
+     */
     @Override
     public String toString() {
-        return "FaturaKalemi{" + "aciklama='" + aciklama + '\'' + ", miktar=" + miktar + ", birimFiyat=" + birimFiyat + ", kdvOrani=" + kdvOrani + '}';
+        return "FaturaKalemi{" + "aciklama='" + aciklama + '\'' + ", miktar=" + miktar
+                + ", birimFiyat=" + birimFiyat + ", kdvOrani=" + kdvOrani + '}';
     }
 }
