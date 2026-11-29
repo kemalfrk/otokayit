@@ -5,12 +5,22 @@ import exception.GecersizDegerException;
 /**
  * Ustanın yaptığı işçiliği temsil eden fatura kalemidir.
  * <p>
- * {@link FaturaKalemi} sınıfından türetilmiştir; tutar, çalışılan saat ile
- * saatlik ücret üzerinden hesaplanır.
+ * {@link FaturaKalemi} sınıfından türetilmiştir. Tutar, çalışılan saat ile
+ * saatlik ücret çarpılarak hesaplanır; birim fiyat burada saatlik ücret
+ * anlamına gelir. Örnek: 2.5 saat x 800 TL = 2000 TL (KDV hariç).
+ * <p>
+ * İşi yapan ustanın numarası da saklanır; böylece usta iş yükü raporunda
+ * hangi işçiliğin hangi ustaya ait olduğu bulunabilir.
  */
 public class IscilikKalemi extends FaturaKalemi {
+
+    /** Çalışılan süre (saat); 0'dan büyük olmalıdır. */
     private double saat;
+
+    /** İşi yapan ustanın numarası (örn. "U001"). */
     private String ustaNo;
+
+    // ---------- Yapıcı ----------
 
     /**
      * Yeni bir işçilik kalemi oluşturur. Ortak alanlar {@code super(...)} ile
@@ -19,15 +29,19 @@ public class IscilikKalemi extends FaturaKalemi {
      * @param aciklama   yapılan işin açıklaması
      * @param miktar     işlem adedi
      * @param birimFiyat saatlik işçilik ücreti
-     * @param kdvOrani   uygulanacak KDV oranı (ör. 0.20)
+     * @param kdvOrani   KDV oranı (örn. 0.20)
      * @param saat       çalışılan süre (saat)
      * @param ustaNo     işi yapan ustanın numarası
+     * @throws GecersizDegerException alanlardan biri kurala aykırıysa
      */
-    public IscilikKalemi(String aciklama, int miktar, double birimFiyat, float kdvOrani, double saat, String ustaNo) {
+    public IscilikKalemi(String aciklama, int miktar, double birimFiyat, float kdvOrani,
+                         double saat, String ustaNo) {
         super(aciklama, miktar, birimFiyat, kdvOrani);
         setSaat(saat);
         setUstaNo(ustaNo);
     }
+
+    // ---------- FaturaKalemi metotları ----------
 
     /**
      * İşçilik tutarını hesaplar: saat x saatlik ücret.
@@ -40,18 +54,26 @@ public class IscilikKalemi extends FaturaKalemi {
     }
 
     /**
-     * İşçilik kalemlerinin tür kodunu döndürür.
-     *
-     * @return işçilik için {@code 'I'}
+     * @return işçilik kalemlerinin tür kodu: {@code 'I'}
      */
     @Override
     public char kalemTipi() {
         return 'I';
     }
 
+    // ---------- Getter metotları ----------
+
+    /** @return çalışılan süre (saat) */
     public double getSaat() {
         return saat;
     }
+
+    /** @return işi yapan ustanın numarası */
+    public String getUstaNo() {
+        return ustaNo;
+    }
+
+    // ---------- Setter metotları ----------
 
     /**
      * Çalışılan süreyi atar.
@@ -66,22 +88,30 @@ public class IscilikKalemi extends FaturaKalemi {
         this.saat = saat;
     }
 
-    public String getUstaNo() {
-        return ustaNo;
+    /**
+     * İşi yapan ustanın numarasını atar; kenar boşlukları temizlenir.
+     *
+     * @param ustaNo ustanın numarası
+     * @throws GecersizDegerException usta numarası null veya boşsa
+     */
+    public void setUstaNo(String ustaNo) {
+        if (ustaNo == null || ustaNo.trim().isEmpty()) {
+            throw new GecersizDegerException("Usta numarası boş olamaz");
+        }
+        this.ustaNo = ustaNo.trim();
     }
 
-    public void setUstaNo(String ustaNo) {
-        this.ustaNo = ustaNo;
-    }
+    // ---------- Object metotları ----------
 
     /**
-     * İşçilik bilgilerini, üst sınıfın {@code toString()} çıktısıyla
-     * birlikte döndürür.
+     * İşçilik bilgilerini, üst sınıfın {@code toString()} çıktısını
+     * {@code super} ile çağırarak birlikte döndürür.
      *
-     * @return kalemin metin gösterimi
+     * @return kalemin okunaklı metin gösterimi
      */
     @Override
     public String toString() {
-        return "IscilikKalemi{" + "saat=" + saat + ", ustaNo='" + ustaNo + '\'' + '}' + " " + super.toString();
+        return "IscilikKalemi{" + "saat=" + saat + ", ustaNo='" + ustaNo + '\'' + '}'
+                + " " + super.toString();
     }
 }
