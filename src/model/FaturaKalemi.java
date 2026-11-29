@@ -6,7 +6,7 @@ import exception.GecersizDegerException;
  * İşçilik ve parça kalemlerinin ortak üst sınıfıdır.
  * <p>
  * Tek başına bir kalem türü olmadığı için abstract tanımlanmıştır; tutar
- * hesabı alt sınıflarda ({@link IscilikKalemi}, ParcaKalemi) yapılır.
+ * hesabı alt sınıflarda ({@link IscilikKalemi}, {@link ParcaKalemi}) yapılır.
  */
 public abstract class FaturaKalemi {
     private String aciklama;
