@@ -1,5 +1,7 @@
 package app;
 
+import exception.GecersizDegerException;
+import model.Musteri;
 import util.GirdiOkuyucu;
 
 /**
@@ -96,7 +98,20 @@ class MenuYoneticisi {
      * 1: Yeni müşteri kaydı oluşturur.
      */
     private void musteriEkle() {
-        System.out.println("Bu özellik henüz hazır değil.");
+        try {
+            String ad = GirdiOkuyucu.metinOku("Ad");
+            String soyad = GirdiOkuyucu.metinOku("Soyad");
+            String telefon = GirdiOkuyucu.metinOku("Telefon (05xxxxxxxxx)");
+            String email = GirdiOkuyucu.metinOku("E-posta (yoksa -)");
+            if (email.equals("-")) {
+                email = "";
+            }
+            Musteri m = new Musteri(ad, soyad, telefon, email);
+            // TODO: ServisMerkezi.getInstance().musteriEkle(m);
+            System.out.println(m.kisaOzet() + " eklendi.");
+        } catch (GecersizDegerException e) {
+            System.out.println("Hata: " + e.getMessage());
+        }
     }
 
     /**
