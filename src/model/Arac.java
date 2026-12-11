@@ -277,4 +277,71 @@ public abstract class Arac implements Kayitli {
         return aracTipi() + "[" + plaka + ", " + marka + ", " + modelYili
                 + ", " + kilometre + " km, sahip: " + musteriNo + "]";
     }
+
+    // ---------- Dosyadan okuma (fabrika metodu) ----------
+
+    /**
+     * Dosyadan okunan bir satırı, ilk alandaki tip koduna göre doğru alt sınıfın
+     * nesnesine çevirir (fabrika metodu).
+     * <p>
+     * Dönüş tipi {@code Arac} olduğu için çağıran taraf hangi alt sınıfın
+     * oluşturulduğunu bilmek zorunda değildir; nesne üzerinde çağrılan
+     * {@link #iscilikKatsayisi()} gibi metotlar dinamik bağlama ile doğru
+     * alt sınıfın sürümünü çalıştırır.
+     * <p>
+     * Beklenen biçimler:
+     * <pre>
+     * OTO;plaka;marka;modelYili;km;musteriNo;kasaTipi;kapiSayisi                     (8 alan)
+     * EV;plaka;marka;modelYili;km;musteriNo;kasaTipi;kapiSayisi;bataryaKwh;saglik    (10 alan)
+     * TICARI;plaka;marka;modelYili;km;musteriNo;yukKapasitesiKg;kasaliMi             (8 alan)
+     * </pre>
+     * {@code split(";", -1)} kullanılır; böylece sondaki boş alanlar da diziye
+     * dahil edilir ve alan sayısı kontrolü doğru çalışır.
+     *
+     * @param satir dosyadan okunan satır (örn. "OTO;06ABC123;Toyota;2020;45000;M001;Sedan;4")
+     * @return satırdaki bilgilerle oluşturulmuş Otomobil, ElektrikliOtomobil veya HafifTicari nesnesi
+     * @throws GecersizDegerException satır boşsa, alan sayısı yanlışsa, tip kodu bilinmiyorsa,
+     *                                sayısal bir alan çevrilemiyorsa veya bir değer geçersizse
+     */
+
+    public static Arac satirdanOlustur(String satir) {
+        if (satir == null || satir.trim().isEmpty()) {
+            throw new GecersizDegerException("Araç satırı boş olamaz.");
+        }
+        String[] p = satir.split(";", -1);
+
+        try {
+            switch (p[0]) {
+                case "OTO":
+                    if (p.length != 8) {
+                        throw new GecersizDegerException("Otomobil satırı 8 alan içermeli: " + satir);
+                    }
+                    return new Otomobil(p[1], p[2],
+                            Short.parseShort(p[3]), Long.parseLong(p[4]), p[5],
+                            p[6], Byte.parseByte(p[7]));
+
+                case "EV":
+                    if (p.length != 10) {
+                        throw new GecersizDegerException("Elektrikli otomobil satırı 10 alan içermeli: " + satir);
+                    }
+                    return new ElektrikliOtomobil(p[1], p[2],
+                            Short.parseShort(p[3]), Long.parseLong(p[4]), p[5],
+                            p[6], Byte.parseByte(p[7]),
+                            Float.parseFloat(p[8]), Integer.parseInt(p[9]));
+
+                case "TICARI":
+                    if (p.length != 8) {
+                        throw new GecersizDegerException("Ticari araç satırı 8 alan içermeli: " + satir);
+                    }
+                    return new HafifTicari(p[1], p[2],
+                            Short.parseShort(p[3]), Long.parseLong(p[4]), p[5],
+                            Integer.parseInt(p[6]), Boolean.parseBoolean(p[7]));
+
+                default:
+                    throw new GecersizDegerException("Bilinmeyen araç tipi: " + p[0]);
+            }
+        } catch (NumberFormatException e) {
+            throw new GecersizDegerException("Araç satırında sayısal alan hatalı: " + satir);
+        }
+    }
 }
