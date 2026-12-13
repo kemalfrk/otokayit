@@ -11,6 +11,9 @@ package model;
  */
 public interface Faturalanabilir {
 
+
+
+
     /**
      * @return KDV hariç toplam tutar (tüm kalemlerin tutarlarının toplamı)
      */
