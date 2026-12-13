@@ -2,7 +2,9 @@ package service;
 
 import exception.GecersizDegerException;
 import model.Arac;
+import model.BataryaKontrollu;
 import model.ElektrikliOtomobil;
+import model.Faturalanabilir;
 import model.HafifTicari;
 import model.IsEmri;
 import model.Otomobil;
@@ -12,6 +14,7 @@ import util.Hesaplayici;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -23,8 +26,11 @@ import java.util.List;
  * <p>
  * Üretilen raporlar:
  * <ul>
- *   <li>İş emirlerinin tutara göre sıralanmış listesi (iki kriterli Comparator)</li>
+ *   <li>İş emirlerinin üç ölçütten birine göre sıralanmış listesi: açılış
+ *       tarihi (doğal sıra, {@link Comparable}), tutar ve plaka (anonim
+ *       {@link Comparator}'lar). Ölçüt menüden seçilir.</li>
  *   <li>Günlük ciro ({@link LocalDate} ile)</li>
+ *   <li>Şarj/batarya kontrolü gereken elektrikli araçlar</li>
  *   <li>Usta iş yükü tablosu (iki boyutlu dizi)</li>
  *   <li>Araç tipi dağılımı ({@code instanceof} ile)</li>
  *   <li>Kritik stoktaki parçalar</li>
@@ -32,6 +38,15 @@ import java.util.List;
  * </ul>
  */
 public class RaporServisi {
+
+    /** Sıralama ölçütü: açılış tarihine göre (doğal sıra). */
+    public static final int SIRALA_TARIH = 1;
+
+    /** Sıralama ölçütü: genel toplama göre, büyükten küçüğe. */
+    public static final int SIRALA_TUTAR = 2;
+
+    /** Sıralama ölçütü: plakaya göre, alfabetik. */
+    public static final int SIRALA_PLAKA = 3;
 
     /** Raporlanacak iş emirleri. */
     private final Depo<IsEmri> isEmirleri;
@@ -63,6 +78,72 @@ public class RaporServisi {
         this.araclar = araclar;
         this.ustalar = ustalar;
         this.parcalar = parcalar;
+    }
+
+    // ---------- Sıralama ----------
+
+    /**
+     * İş emirlerini kullanıcının menüden seçtiği ölçüte göre sıralar.
+     * <p>
+     * Menü yalnızca bu metodu çağırır; hangi sıralamanın nasıl yapıldığını
+     * bilmesine gerek kalmaz. Örnek: {@code isEmirleriSirali(RaporServisi.SIRALA_PLAKA)}.
+     *
+     * @param olcut {@link #SIRALA_TARIH}, {@link #SIRALA_TUTAR} veya {@link #SIRALA_PLAKA}
+     * @return sıralanmış iş emri listesi (depo sırası değişmez)
+     * @throws GecersizDegerException ölçüt 1-3 dışındaysa
+     */
+    public List<IsEmri> isEmirleriSirali(int olcut) {
+        switch (olcut) {
+            case SIRALA_TARIH:
+                return isEmirleriTarihSirasina();
+            case SIRALA_TUTAR:
+                return isEmirleriTutaraGore();
+            case SIRALA_PLAKA:
+                return isEmirleriPlakayaGore();
+            default:
+                throw new GecersizDegerException("Sıralama ölçütü 1-3 arasında olmalı: " + olcut);
+        }
+    }
+
+    /**
+     * İş emirlerini doğal sıralarına, yani açılış tarihine göre sıralar
+     * (aynı gün açılanlar iş emri numarasına göre).
+     * <p>
+     * {@link IsEmri} {@code Comparable<IsEmri>} arayüzünü uyguladığı için
+     * {@code Collections.sort(liste)} karşılaştırıcı verilmeden çağrılabilir;
+     * sıralama {@link IsEmri#compareTo(IsEmri)} metoduna göre yapılır.
+     *
+     * @return eskiden yeniye sıralanmış iş emri listesi (depo sırası değişmez)
+     */
+    public List<IsEmri> isEmirleriTarihSirasina() {
+        List<IsEmri> liste = isEmirleri.tumu();
+        Collections.sort(liste);
+        return liste;
+    }
+
+    /**
+     * İş emirlerini plakaya göre alfabetik sıralar; aynı aracın iş emirleri
+     * yan yana, kendi içlerinde doğal sıralarıyla (açılış tarihine göre) gelir.
+     * <p>
+     * Örnek: 34XYZ789/IE004, 06ABC123/IE001, 06ABC123/IE003 →
+     * 06ABC123/IE001, 06ABC123/IE003, 34XYZ789/IE004.
+     * Sıralama kuralı anonim bir {@link Comparator} sınıfıyla verilir.
+     *
+     * @return plakaya göre sıralanmış iş emri listesi (depo sırası değişmez)
+     */
+    public List<IsEmri> isEmirleriPlakayaGore() {
+        return isEmirleri.sirali(new Comparator<IsEmri>() {
+            @Override
+            public int compare(IsEmri a, IsEmri b) {
+                // 1. kriter: plaka, alfabetik
+                int sonuc = a.getPlaka().compareTo(b.getPlaka());
+                if (sonuc != 0) {
+                    return sonuc;
+                }
+                // 2. kriter: aynı plakada doğal sıra (açılış tarihi)
+                return a.compareTo(b);
+            }
+        });
     }
 
     /**
@@ -102,6 +183,10 @@ public class RaporServisi {
      * Tarihler {@code ==} ile değil {@code equals} ile karşılaştırılır;
      * {@code LocalDate} bir nesnedir ve {@code ==} yalnızca aynı nesne olup
      * olmadığına bakar.
+     * <p>
+     * Tutar, iş emrine {@link Faturalanabilir} arayüzü türünden bir referansla
+     * sorulur: ciro hesabı için iş emrinin yalnızca faturalanabilir olması
+     * yeterlidir, diğer özellikleri gerekmez.
      *
      * @param gun cirosu hesaplanacak gün
      * @return o günün cirosu (TL)
@@ -114,7 +199,8 @@ public class RaporServisi {
         double toplam = 0;
         for (IsEmri e : isEmirleri.tumu()) {
             if (e.getAcilisTarihi().equals(gun) && e.getDurum() >= IsEmri.TAMAMLANDI) {
-                toplam += e.genelToplam();
+                Faturalanabilir fatura = e;     // arayüz türünden referans
+                toplam += fatura.genelToplam();
             }
         }
         return toplam;
@@ -175,6 +261,28 @@ public class RaporServisi {
             }
         }
         return sayilar;
+    }
+
+    /**
+     * Bataryası kontrol gerektiren elektrikli araçlar için uyarı satırları üretir.
+     * <p>
+     * Elektrikli araçlar generic {@link Depo#turuneGore(Class)} metoduyla
+     * süzülür, ardından her biri {@link BataryaKontrollu} arayüzü türünden bir
+     * referansla değerlendirilir; rapor yalnızca batarya davranışıyla ilgilenir.
+     * Örnek satır: {@code "34XYZ789 - Tesla (2023): batarya Orta, test ücreti 750.0 TL"}
+     *
+     * @return uyarı satırları; kontrol gereken araç yoksa boş liste
+     */
+    public List<String> bataryaUyarilari() {
+        List<String> uyarilar = new ArrayList<>();
+        for (ElektrikliOtomobil ev : araclar.turuneGore(ElektrikliOtomobil.class)) {
+            BataryaKontrollu batarya = ev;      // arayüz türünden referans
+            if (batarya.sarjGerekliMi()) {
+                uyarilar.add(ev.kisaOzet() + ": batarya " + batarya.bataryaDurumu()
+                        + ", test ücreti " + batarya.bataryaTestUcreti() + " TL");
+            }
+        }
+        return uyarilar;
     }
 
     /**

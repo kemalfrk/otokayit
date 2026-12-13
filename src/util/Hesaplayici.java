@@ -178,6 +178,53 @@ public final class Hesaplayici {
         return tutar - tutar * yuzde / 100.0;
     }
 
+    // ---------- Süre biçimlendirme ----------
+
+    /**
+     * Dakika cinsinden süreyi "X saat Y dakika" biçiminde metne çevirir.
+     * <p>
+     * Saat, tam sayı bölmesiyle ({@code /}), artan dakika ise mod
+     * operatörüyle ({@code %}) bulunur. Örnek: 150 dakika → 150 / 60 = 2 saat,
+     * 150 % 60 = 30 dakika → "2 saat 30 dakika". Dakika 0 ise saat,
+     * saat 0 ise dakika kısmı yazılmaz.
+     *
+     * @param dakika süre (dakika, 0 veya daha büyük)
+     * @return okunaklı süre metni (örn. "2 saat 30 dakika", "45 dakika", "3 saat")
+     * @throws GecersizDegerException dakika negatifse
+     */
+    public static String sureMetni(int dakika) {
+        if (dakika < 0) {
+            throw new GecersizDegerException("Süre negatif olamaz: " + dakika);
+        }
+        int saat = dakika / 60;
+        int kalanDakika = dakika % 60;
+        if (saat == 0) {
+            return kalanDakika + " dakika";
+        } else if (kalanDakika == 0) {
+            return saat + " saat";
+        } else {
+            return saat + " saat " + kalanDakika + " dakika";
+        }
+    }
+
+    /**
+     * Bir işin standart süresini okunaklı metin olarak verir.
+     * <p>
+     * Tablodaki süre ondalıklı saattir (örn. 1.5); {@code (int)} ile yapılan
+     * açık (explicit) tip dönüşümüyle dakikaya çevrilip {@link #sureMetni(int)}
+     * ile biçimlendirilir. Örnek: Otomobil, periyodik bakım → 1.5 saat →
+     * 90 dakika → "1 saat 30 dakika".
+     *
+     * @param arac   işin yapılacağı araç
+     * @param isTuru iş türü kodu ({@link #IS_TURLERI} indeksi, 0-3)
+     * @return standart süre metni
+     * @throws GecersizDegerException araç null ise veya iş türü tabloda yoksa
+     */
+    public static String standartSureMetni(Arac arac, int isTuru) {
+        int dakika = (int) Math.round(standartSure(arac, isTuru) * 60);
+        return sureMetni(dakika);
+    }
+
     /**
      * Değişken sayıda tutarı toplar (varargs).
      * <p>
