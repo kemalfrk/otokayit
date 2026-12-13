@@ -64,6 +64,9 @@ public class Usta implements Kayitli {
     /**
      * Yeni bir usta oluşturur. Usta numarası otomatik üretilir,
      * usta aktif olarak başlar.
+     * <p>
+     * Numara, tüm alanlar doğrulandıktan sonra en son üretilir; geçersiz
+     * bir değer yüzünden oluşturulamayan usta numara harcamaz.
      *
      * @param adSoyad      ustanın adı ve soyadı
      * @param uzmanlik     uzmanlık alanı
@@ -72,12 +75,12 @@ public class Usta implements Kayitli {
      * @throws GecersizDegerException alanlardan biri kurala aykırıysa
      */
     public Usta(String adSoyad, String uzmanlik, double saatlikUcret, byte deneyimYili) {
-        this.ustaNo = yeniNoUret();
         setAdSoyad(adSoyad);
         setUzmanlik(uzmanlik);
         setSaatlikUcret(saatlikUcret);
         setDeneyimYili(deneyimYili);
         setAktif(true);
+        this.ustaNo = yeniNoUret();
     }
 
     /**

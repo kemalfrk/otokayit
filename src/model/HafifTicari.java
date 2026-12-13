@@ -132,14 +132,15 @@ public class HafifTicari extends Arac {
 
     /**
      * Aracın okunabilir metin hâlini döndürür.
-     * Arac bilgilerinin sonuna yük kapasitesi ve kasa durumu eklenir.
-     * Kasa durumu ternary operatörüyle ({@code ? :}) metne çevrilir.
+     * Arac bilgilerinin sonuna yük kapasitesi, kasa durumu ve plakanın il
+     * kodu eklenir. Kasa durumu ternary operatörüyle ({@code ? :}) metne
+     * çevrilir; il kodu Arac'ın {@code protected} {@code ilKodu()} metodundan alınır.
      *
      * @return aracın metin gösterimi
      */
     @Override
     public String toString() {
         return super.toString() + " " + yukKapasitesiKg + " kg yük kapasitesi, "
-                + (kasaliMi ? "kasalı" : "kasasız");
+                + (kasaliMi ? "kasalı" : "kasasız") + ", il kodu: " + ilKodu();
     }
 }

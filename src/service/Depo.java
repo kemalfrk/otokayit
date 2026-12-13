@@ -142,6 +142,38 @@ public class Depo<T extends Kayitli> {
     }
 
     /**
+     * Depodaki kayıtlardan yalnızca verilen alt türde olanları döndürür.
+     * <p>
+     * Generic bir metottur: {@code R}, deponun tip parametresi {@code T}'nin
+     * bir alt türü olmak zorundadır ({@code R extends T}). Örneğin
+     * {@code Depo<Arac>} için yalnızca elektrikli otomobiller istenebilir:
+     * <pre>
+     * List&lt;ElektrikliOtomobil&gt; evler = araclar.turuneGore(ElektrikliOtomobil.class);
+     * </pre>
+     * {@code tur.isInstance} tür denetimini, {@code tur.cast} güvenli
+     * dönüşümü yapar; bu yüzden dönen liste ek bir cast gerektirmez.
+     * {@code Depo<Musteri>} üzerinde {@code turuneGore(Arac.class)} gibi
+     * ilgisiz bir tür istemek derleme hatası verir.
+     *
+     * @param <R> istenen alt tür
+     * @param tur istenen alt türün sınıfı (örn. {@code ElektrikliOtomobil.class})
+     * @return o türdeki kayıtlar, eklenme sırasıyla (yoksa boş liste)
+     * @throws GecersizDegerException tür null ise
+     */
+    public <R extends T> List<R> turuneGore(Class<R> tur) {
+        if (tur == null) {
+            throw new GecersizDegerException("Tür boş olamaz");
+        }
+        List<R> sonuc = new ArrayList<>();
+        for (T kayit : kayitlar.values()) {
+            if (tur.isInstance(kayit)) {
+                sonuc.add(tur.cast(kayit));
+            }
+        }
+        return sonuc;
+    }
+
+    /**
      * @return depodaki kayıt sayısı
      */
     public int boyut() {
