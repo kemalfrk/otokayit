@@ -132,12 +132,15 @@ public class Otomobil extends Arac {
 
     /**
      * Arac'ın ortak bilgilerini {@code super.toString()} ile alır ve
-     * kasa tipi ile kapı sayısını ekler.
+     * kasa tipi, kapı sayısı ile plakanın il kodunu ekler.
+     * <p>
+     * İl kodu, Arac'ın yalnızca alt sınıflara açtığı {@code protected}
+     * {@code ilKodu()} metoduyla alınır.
      *
      * @return otomobilin tüm bilgilerini içeren okunaklı metin
      */
     @Override
     public String toString() {
-        return super.toString() + " " + kasaTipi + ", " + kapiSayisi + " kapı";
+        return super.toString() + " " + kasaTipi + ", " + kapiSayisi + " kapı, il kodu: " + ilKodu();
     }
 }

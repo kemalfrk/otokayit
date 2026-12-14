@@ -60,6 +60,10 @@ public class Musteri implements Kayitli {
     /**
      * Yeni bir müşteri oluşturur. Müşteri numarası otomatik üretilir,
      * kayıt tarihi bugün olarak atanır.
+     * <p>
+     * Numara, tüm alanlar doğrulandıktan sonra en son üretilir. Böylece
+     * geçersiz bir değer yüzünden oluşturulamayan müşteri numara harcamaz
+     * ve numaralarda boşluk oluşmaz.
      *
      * @param ad      müşterinin adı
      * @param soyad   müşterinin soyadı
@@ -68,12 +72,12 @@ public class Musteri implements Kayitli {
      * @throws GecersizDegerException alanlardan biri kurala aykırıysa
      */
     public Musteri(String ad, String soyad, String telefon, String email) {
-        this.musteriNo = yeniNoUret();
         setAd(ad);
         setSoyad(soyad);
         setTelefon(telefon);
         setEmail(email);
         setKayitTarihi(LocalDate.now());
+        this.musteriNo = yeniNoUret();
     }
 
     /**
