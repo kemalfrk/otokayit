@@ -1,4 +1,4 @@
-### Derleme çıktıları ###
+### Derleme ciktilari ###
 *.class
 out/
 out-test/
@@ -9,7 +9,7 @@ bin/
 !**/src/test/**/bin/
 .kotlin
 
-### IDE dosyaları ###
+### IDE dosyalari ###
 .idea/
 *.iml
 .vscode/
@@ -30,17 +30,17 @@ bin/
 /nbdist/
 /.nb-gradle/
 
-### İşletim sistemi ###
+### Isletim sistemi ###
 .DS_Store
 Thumbs.db
 
 ### Proje ###
-# Program çalışırken üretilen veri dosyaları (örnek dosyalar hariç)
+# Program calisirken uretilen veri dosyalari (ornek dosyalar haric)
 veriler/*.txt
 !veriler/ornek_*.txt
 
-# Kişisel test dosyası
+# Kisisel test dosyasi
 **/KemalTest.java
 
-# README'deki Windows derleme komutunun geçici dosyası
+# README'deki Windows derleme komutunun gecici dosyasi
 kaynaklar.txt
