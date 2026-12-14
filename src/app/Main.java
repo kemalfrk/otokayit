@@ -1,5 +1,8 @@
 package app;
 
+import service.OtomatikKayitThread;
+import util.DosyaIslemleri;
+
 /**
  * Araç Servisi Kayıt Otomasyonu - uygulamanın giriş noktası.
  * Verileri yükler, otomatik kayıt thread'ini başlatır ve ana menüyü açar.
@@ -9,23 +12,31 @@ public class Main {
     /**
      * Programı başlatır. Adımlar sırasıyla:
      * <ol>
-     *   <li>Dosyalardaki kayıtlar belleğe yüklenir ({@code DosyaIslemleri}).</li>
+     *   <li>Dosyalardaki kayıtlar belleğe yüklenir ({@link DosyaIslemleri}).</li>
      *   <li>Verileri arka planda belirli aralıklarla kaydeden
-     *       {@code OtomatikKayitThread} başlatılır.</li>
+     *       {@link OtomatikKayitThread} başlatılır.</li>
      *   <li>{@link MenuYoneticisi#baslat()} ile ana menü açılır; kullanıcı
      *       0 seçene kadar program menüde kalır.</li>
-     *   <li>Çıkışta kayıt thread'i {@code interrupt()} ve {@code join()}
-     *       ile düzgünce durdurulur.</li>
+     *   <li>Çıkışta kayıt thread'i {@code durdur()} ile durdurulur ve
+     *       {@code join()} ile bitmesi beklenir.</li>
      * </ol>
-     * 1, 2 ve 4. adımlar ilgili sınıflar tamamlandığında eklenecektir.
      *
      * @param args komut satırı argümanları (kullanılmıyor)
      */
     public static void main(String[] args) {
         System.out.println("Araç Servisi Kayıt Otomasyonu başlatılıyor...");
-        // TODO: DosyaIslemleri.tumunuYukle();
-        // TODO: OtomatikKayitThread'i başlat
+        DosyaIslemleri.tumunuYukle();
+
+        OtomatikKayitThread kayitThread = new OtomatikKayitThread();
+        kayitThread.start();
+
         new MenuYoneticisi().baslat();
-        // TODO: OtomatikKayitThread'i durdur (interrupt + join)
+
+        kayitThread.durdur();
+        try {
+            kayitThread.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
