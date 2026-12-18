@@ -38,6 +38,9 @@ import java.util.Locale;
  */
 class MenuYoneticisi {
 
+    /** İş emri açıldıktan sonra aracın teslim edilmesi beklenen gün sayısı. */
+    private static final int TAHMINI_TESLIM_GUN = 3;
+
     /** Tüm verileri tutan servis merkezi (Singleton). */
     private final ServisMerkezi merkez = ServisMerkezi.getInstance();
 
@@ -317,6 +320,12 @@ class MenuYoneticisi {
      * Araç elektrikliyse {@code instanceof} ile anlaşılır ve
      * {@code ElektrikliOtomobil}'e dönüştürülerek (downcasting) batarya
      * durumu da gösterilir.
+     * <p>
+     * Kapanmamış iş emirleri için kaç gündür açık oldukları
+     * ({@link TarihYardimcisi#gunFarki}), tahmini teslim tarihi
+     * ({@link TarihYardimcisi#tahminiTeslim}, açılıştan
+     * {@value #TAHMINI_TESLIM_GUN} gün sonra) ve teslim tarihi geçmişse
+     * gecikme uyarısı ({@link TarihYardimcisi#gecikmeliMi}) gösterilir.
      */
     private void aracGecmisi() {
         try {
@@ -333,11 +342,20 @@ class MenuYoneticisi {
                 System.out.println("Bu araca açılmış iş emri yok.");
                 return;
             }
+            LocalDate bugun = LocalDate.now();
             for (IsEmri e : gecmis) {
                 String kapali = e.getDurum() >= IsEmri.TAMAMLANDI ? "kapandı" : "açık";
                 System.out.println("  " + e.getIsEmriNo() + " | " + TarihYardimcisi.formatla(e.getAcilisTarihi())
                         + " | " + e.getSikayet() + " | " + e.durumAdi() + " (" + kapali + ")"
                         + " | " + Formatlayici.paraFormatla(e.genelToplam()));
+                // Açık iş emirleri için süre ve tahmini teslim bilgisi
+                if (e.getDurum() < IsEmri.TAMAMLANDI) {
+                    long acikGun = TarihYardimcisi.gunFarki(e.getAcilisTarihi(), bugun);
+                    LocalDate teslim = TarihYardimcisi.tahminiTeslim(e.getAcilisTarihi(), TAHMINI_TESLIM_GUN);
+                    String gecikme = TarihYardimcisi.gecikmeliMi(teslim) ? " -> GECİKMEDE" : "";
+                    System.out.println("     " + acikGun + " gündür açık, tahmini teslim: "
+                            + TarihYardimcisi.formatla(teslim) + gecikme);
+                }
             }
         } catch (KayitBulunamadiException e) {
             System.out.println("Kayıt bulunamadı: " + e.getMessage());
