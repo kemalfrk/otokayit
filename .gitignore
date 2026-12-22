@@ -1,8 +1,18 @@
-### IntelliJ IDEA ###
+### Derleme ciktilari ###
+*.class
 out/
+out-test/
+bin/
 !**/src/main/**/out/
 !**/src/test/**/out/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
 .kotlin
+
+### IDE dosyalari ###
+.idea/
+*.iml
+.vscode/
 
 ### Eclipse ###
 .apt_generated
@@ -12,9 +22,6 @@ out/
 .settings
 .springBeans
 .sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
 
 ### NetBeans ###
 /nbproject/private/
@@ -23,11 +30,17 @@ bin/
 /nbdist/
 /.nb-gradle/
 
-### VS Code ###
-# IDE dosyaları
-.idea/
-*.iml
-.vscode/
+### Isletim sistemi ###
+.DS_Store
+Thumbs.db
 
-### Mac OS ###
-.DS_Store**/KemalTest.java
+### Proje ###
+# Program calisirken uretilen veri dosyalari (ornek dosyalar haric)
+veriler/*.txt
+!veriler/ornek_*.txt
+
+# Kisisel test dosyasi
+**/KemalTest.java
+
+# README'deki Windows derleme komutunun gecici dosyasi
+kaynaklar.txt
